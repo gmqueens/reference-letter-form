@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Reference Letter Request</title>
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@500;600&family=IBM+Plex+Mono:wght@400&display=swap">
+<style>
+/* Layout: single reading column form; on submit, a "what you receive" panel shows the Dropbox folder, Obsidian note and calendar events. */
+:root {
+  --bg: #f5f7f8;
+  --surface: #ffffff;
+  --fg: #1b2428;
+  --muted: #5b6a71;
+  --line: #d6dee2;
+  --accent: #1f5f6b;
+  --accent-soft: #e2eef0;
+  --warn: #9a3b1f;
+  --code-bg: #eef2f4;
+  --f-display: "IBM Plex Serif", Georgia, serif;
+  --f-body: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121819; --surface: #1a2224; --fg: #e3eaec; --muted: #9aabb1; --line: #2f3b3f;
+  --accent: #6cb6c3; --accent-soft: #1f3337; --warn: #e48a6c; --code-bg: #0f1415; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #121819; --surface: #1a2224; --fg: #e3eaec; --muted: #9aabb1; --line: #2f3b3f;
+  --accent: #6cb6c3; --accent-soft: #1f3337; --warn: #e48a6c; --code-bg: #0f1415; color-scheme: dark; }
+
+html { color-scheme: light; } [hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--f-body); font-size: 15px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 4rem; }
+.wrap { max-width: 720px; margin: 0 auto; }
+.proto { margin: 1rem 0 0; padding: .55rem .8rem; border: 1px dashed var(--line); border-radius: 6px; color: var(--muted); font-size: 13px;
+  display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; justify-content: space-between; }
+header.top { padding-block: 2.25rem 1.25rem; border-bottom: 1px solid var(--line); }
+.eyebrow { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); font-weight: 600; }
+h1 { font-family: var(--f-display); font-weight: 600; font-size: 2rem; line-height: 1.2; margin: .35rem 0 .75rem; text-wrap: balance; }
+.intro { max-width: 62ch; color: var(--fg); margin: 0; }
+.intro + .intro { margin-top: .6rem; color: var(--muted); }
+
+form { display: grid; gap: 1.5rem; margin-top: 1.75rem; }
+fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: 1.1rem; }
+legend { display: flex; align-items: baseline; gap: .6rem; padding: 0; margin-bottom: .9rem; width: 100%; border-bottom: 1px solid var(--line); padding-bottom: .4rem; }
+legend .n { font-family: var(--f-mono); font-size: 12px; color: var(--muted); }
+legend .t { font-family: var(--f-display); font-size: 1.2rem; font-weight: 600; }
+.field { display: grid; gap: .35rem; min-width: 0; }
+label, .qlabel { font-weight: 500; }
+.req { color: var(--warn); margin-left: .15rem; }
+.hint { color: var(--muted); font-size: 13px; }
+.guess { display: inline-block; font-size: 11px; letter-spacing: .04em; text-transform: uppercase; color: var(--accent); background: var(--accent-soft); border-radius: 4px; padding: 0 .35rem; margin-left: .35rem; vertical-align: 1px; font-weight: 600; }
+input[type=text], input[type=email], input[type=date], input[type=url], select, textarea {
+  font: inherit; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: .55rem .65rem; width: 100%; box-sizing: border-box; min-width: 0; }
+textarea { min-height: 6.5rem; resize: vertical; }
+input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.choices { display: flex; flex-wrap: wrap; gap: .5rem; }
+.choices label { font-weight: 400; display: inline-flex; align-items: center; gap: .4rem; border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: .3rem .8rem; cursor: pointer; }
+.choices input { accent-color: var(--accent); margin: 0; }
+.choices label:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+
+.apps { display: grid; gap: .75rem; }
+.app { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: .9rem; display: grid; gap: .75rem; grid-template-columns: 1.4fr 1fr; }
+.app .full { grid-column: 1 / -1; }
+.app .head { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--muted); }
+.linkbtn { background: none; border: 0; color: var(--accent); font: inherit; font-size: 13px; cursor: pointer; padding: .2rem 0; }
+.linkbtn:hover { text-decoration: underline; }
+
+.drop { border: 1.5px dashed var(--line); border-radius: 8px; background: var(--surface); padding: .9rem; display: flex; gap: .75rem; align-items: center; flex-wrap: wrap; }
+.drop.has { border-style: solid; border-color: var(--accent); }
+.drop input[type=file] { font: inherit; font-size: 13px; max-width: 100%; }
+.drop .fname { font-family: var(--f-mono); font-size: 13px; color: var(--accent); overflow-wrap: anywhere; }
+
+.check { display: flex; gap: .6rem; align-items: flex-start; font-weight: 400; }
+.check input { margin-top: .3rem; accent-color: var(--accent); }
+
+.actions { display: flex; gap: .75rem; flex-wrap: wrap; align-items: center; padding-top: .5rem; }
+.btn { font: inherit; font-weight: 600; border-radius: 6px; padding: .65rem 1.2rem; cursor: pointer; border: 1px solid var(--accent); }
+.btn.primary { background: var(--accent); color: var(--bg); }
+.btn.ghost { background: transparent; color: var(--accent); }
+.err { color: var(--warn); font-size: 13px; }
+
+#result, #thanks { margin-top: 2.5rem; border-top: 2px solid var(--accent); padding-top: 1.25rem; }
+#result h2, #thanks h2 { font-family: var(--f-display); font-size: 1.4rem; margin: .2rem 0 .4rem; }
+#result > p { color: var(--muted); margin: 0 0 1.25rem; max-width: 62ch; }
+.out { display: grid; gap: 1.25rem; }
+.out section { min-width: 0; }
+.out h3 { font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 0 0 .45rem; font-weight: 600; }
+pre { font-family: var(--f-mono); font-size: 12.5px; line-height: 1.5; background: var(--code-bg); border: 1px solid var(--line); border-radius: 6px; padding: .85rem; margin: 0; overflow-x: auto; white-space: pre; }
+.events { display: grid; gap: .5rem; }
+.event { display: grid; grid-template-columns: 4.2rem 1fr; gap: .75rem; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: .55rem .75rem; }
+.event .d { font-family: var(--f-mono); font-size: 12px; text-align: center; color: var(--accent); line-height: 1.25; font-variant-numeric: tabular-nums; }
+.event .d b { display: block; font-size: 20px; font-family: var(--f-body); font-weight: 600; }
+.event .what { min-width: 0; }
+.event .sub { color: var(--muted); font-size: 13px; }
+
+@media (max-width: 560px) {
+  .row2, .app { grid-template-columns: 1fr; }
+  h1 { font-size: 1.6rem; }
+}
+@media (prefers-reduced-motion: no-preference) { #result { animation: rise .3s ease-out; } @keyframes rise { from { transform: translateY(6px); } to { transform: none; } } }
+</style>
+
+<div class="wrap">
+  <div class="proto" id="proto" hidden>
+    <span>Demo mode: no backend is set, so submitting only shows what would be created. Labels marked <span class="guess">guess</span> are assumptions.</span>
+    <button type="button" class="linkbtn" id="fillExample">Fill with an example student</button>
+  </div>
+
+  <header class="top">
+    <div class="eyebrow">Reference letter request</div>
+    <h1>Help me write your reference letter</h1>
+    <p class="intro">Thank you for asking me to write a letter for you. The more specific your answers, the stronger and more personal the letter I can write. Bullet points are fine.</p>
+    <p class="intro">Please complete this at least 4 weeks before your first deadline <span class="guess">guess</span>. It takes about 15 minutes.</p>
+  </header>
+
+  <form id="f" novalidate>
+    <fieldset>
+      <legend><span class="n">1</span><span class="t">About you</span></legend>
+      <div class="row2">
+        <div class="field"><label for="name">Full name<span class="req">*</span></label>
+          <input type="text" id="name" required autocomplete="name"><span class="hint">As it should appear in the letter.</span></div>
+        <div class="field"><label for="email">Email<span class="req">*</span></label>
+          <input type="email" id="email" required autocomplete="email"></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="pronouns">Pronouns for the letter <span class="guess">guess</span></label>
+          <input type="text" id="pronouns" placeholder="e.g. she/her, they/them"></div>
+        <div class="field"><label for="program">Current program and year<span class="req">*</span></label>
+          <input type="text" id="program" required placeholder="e.g. BSc Biology, 4th year"></div>
+      </div>
+      <div class="field" style="max-width: 18rem"><label for="grad">Expected graduation</label>
+        <input type="text" id="grad" placeholder="e.g. May 2027"></div>
+    </fieldset>
+
+    <fieldset>
+      <legend><span class="n">2</span><span class="t">What you are applying for</span></legend>
+      <div class="field"><span class="qlabel">Type of application<span class="req">*</span></span>
+        <div class="choices" role="radiogroup" aria-label="Type of application">
+          <label><input type="radio" name="kind" value="Graduate program" checked> Graduate program</label>
+          <label><input type="radio" name="kind" value="Job"> Job</label>
+          <label><input type="radio" name="kind" value="Scholarship or award"> Scholarship or award</label>
+          <label><input type="radio" name="kind" value="Other"> Other</label>
+        </div></div>
+      <div class="field"><span class="qlabel">Each place the letter goes<span class="req">*</span></span>
+        <span class="hint">One entry per program or position. The deadline goes on my calendar.</span>
+        <div class="apps" id="apps"></div>
+        <div><button type="button" class="linkbtn" id="addApp">+ Add another program or position</button></div>
+      </div>
+      <div class="field"><label for="asks">Anything the program asks letter writers to address?</label>
+        <textarea id="asks" placeholder="e.g. research potential, independence, teamwork"></textarea></div>
+    </fieldset>
+
+    <fieldset>
+      <legend><span class="n">3</span><span class="t">How we know each other</span></legend>
+      <div class="field"><span class="qlabel">How do you know me?<span class="req">*</span></span>
+        <div class="choices">
+          <label><input type="checkbox" name="rel" value="Took my course"> Took my course</label>
+          <label><input type="checkbox" name="rel" value="Research in my lab"> Research in my lab</label>
+          <label><input type="checkbox" name="rel" value="Advisee"> Advisee</label>
+          <label><input type="checkbox" name="rel" value="Teaching assistant"> Teaching assistant</label>
+          <label><input type="checkbox" name="rel" value="Other"> Other</label>
+        </div></div>
+      <div class="field"><label for="courses">Courses with me: course, term and grade</label>
+        <textarea id="courses" placeholder="e.g. BIOL 340, Fall 2025, A"></textarea></div>
+      <div class="field"><label for="projects">Projects, research, papers or presentations you did with me</label>
+        <textarea id="projects"></textarea></div>
+      <div class="field"><label for="moment">A piece of work or moment you are proud of <span class="guess">guess</span></label>
+        <textarea id="moment"></textarea></div>
+    </fieldset>
+
+    <fieldset>
+      <legend><span class="n">4</span><span class="t">What the letter should highlight</span></legend>
+      <div class="field"><label for="strengths">Three strengths, each with a brief example<span class="req">*</span></label>
+        <textarea id="strengths" required></textarea></div>
+      <div class="field"><label for="why">Why you want this opportunity and how it fits your goals<span class="req">*</span></label>
+        <textarea id="why" required></textarea></div>
+      <div class="field"><label for="explain">Anything in your record I should address? <span class="guess">guess</span></label>
+        <textarea id="explain" placeholder="e.g. a low grade, a gap, a change of major"></textarea></div>
+      <div class="field"><label for="other">Other achievements or activities to mention</label>
+        <textarea id="other"></textarea></div>
+    </fieldset>
+
+    <fieldset>
+      <legend><span class="n">5</span><span class="t">Documents</span></legend>
+      <div class="field"><label for="cv">CV or resume (PDF)<span class="req">*</span></label>
+        <div class="drop" data-for="cv"><input type="file" id="cv" accept=".pdf,.doc,.docx" required><span class="fname"></span></div></div>
+      <div class="field"><label for="transcript">Transcript (unofficial is fine)<span class="req">*</span></label>
+        <div class="drop" data-for="transcript"><input type="file" id="transcript" accept=".pdf,.png,.jpg" required><span class="fname"></span></div></div>
+      <div class="field"><label for="extra">Optional: personal statement, cover letter or writing sample</label>
+        <div class="drop" data-for="extra"><input type="file" id="extra" accept=".pdf,.doc,.docx"><span class="fname"></span></div></div>
+    </fieldset>
+
+    <fieldset>
+      <legend><span class="n">6</span><span class="t">Confirm</span></legend>
+      <label class="check"><input type="checkbox" id="pledge" required>
+        <span>I will remind you one week before my first deadline and let you know the outcome. <span class="guess">guess</span></span></label>
+    </fieldset>
+
+    <div aria-hidden="true" style="position:absolute;left:-9999px"><label for="website">Leave empty</label><input type="text" id="website" tabindex="-1" autocomplete="off"></div>
+    <div class="actions">
+      <button type="submit" class="btn primary" id="submitBtn">Submit request</button>
+      <span class="err" id="err" role="alert"></span>
+    </div>
+  </form>
+
+  <div id="thanks" hidden><div class="eyebrow">Received</div><h2 id="thanksMsg">Thank you.</h2><p>Your request and documents were saved. You can close this page.</p></div>
+
+  <div id="result" hidden>
+    <div class="eyebrow">What Gerome receives</div>
+    <h2>One submission, three places</h2>
+    <p>In the real version these are written automatically. The task due date is one week before the earliest deadline <span class="guess">guess</span>.</p>
+    <div class="out">
+      <section><h3>Dropbox folder</h3><pre id="outTree"></pre></section>
+      <section><h3>Obsidian note</h3><pre id="outNote"></pre></section>
+      <section><h3>Calendar</h3><div class="events" id="outCal"></div></section>
+    </div>
+  </div>
+</div>
+
+<script>
+// Set this to the Cloudflare Worker address once it is deployed.
+// Leave it empty for demo mode (nothing is sent).
+const WORKER_URL = "";
+
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const DEMO = !WORKER_URL;
+  $("proto").hidden = !DEMO;
+  const apps = $("apps");
+  let appCount = 0;
+
+  function addApp(data) {
+    appCount++;
+    const i = appCount;
+    const el = document.createElement("div");
+    el.className = "app";
+    el.innerHTML =
+      '<div class="head"><span>Entry ' + i + '</span>' + (i > 1 ? '<button type="button" class="linkbtn rm">Remove</button>' : '') + '</div>' +
+      '<div class="field"><label for="ap-name-' + i + '">Program or position, and institution</label><input type="text" id="ap-name-' + i + '" class="ap-name"></div>' +
+      '<div class="field"><label for="ap-date-' + i + '">Deadline</label><input type="date" id="ap-date-' + i + '" class="ap-date"></div>' +
+      '<div class="field"><label for="ap-how-' + i + '">How the letter is submitted</label><select id="ap-how-' + i + '" class="ap-how">' +
+        '<option>Online portal (I will get an email link)</option><option>Email to the program</option><option>Uploaded by the student</option><option>Mailed</option><option>Not sure yet</option></select></div>' +
+      '<div class="field"><label for="ap-url-' + i + '">Link to the ad or program page</label><input type="url" id="ap-url-' + i + '" class="ap-url" placeholder="https://"></div>';
+    apps.appendChild(el);
+    const rm = el.querySelector(".rm");
+    if (rm) rm.addEventListener("click", () => el.remove());
+    if (data) {
+      el.querySelector(".ap-name").value = data.name;
+      el.querySelector(".ap-date").value = data.date;
+      el.querySelector(".ap-how").selectedIndex = data.how;
+      el.querySelector(".ap-url").value = data.url || "";
+    }
+  }
+  addApp();
+  $("addApp").addEventListener("click", () => addApp());
+
+  // File name display (fake names are used for the example fill)
+  const fakeFiles = {};
+  document.querySelectorAll(".drop").forEach((d) => {
+    const input = d.querySelector("input");
+    input.addEventListener("change", () => {
+      delete fakeFiles[input.id];
+      const f = input.files[0];
+      d.querySelector(".fname").textContent = f ? f.name : "";
+      d.classList.toggle("has", !!f);
+    });
+  });
+  function fileName(id) { const f = $(id).files[0]; return f ? f.name : (fakeFiles[id] || ""); }
+
+  function isoPlus(days) { const d = new Date(); d.setDate(d.getDate() + days); return d.toISOString().slice(0, 10); }
+
+  $("fillExample").addEventListener("click", () => {
+    $("name").value = "Example Student (Jordan Lee)";
+    $("email").value = "jordan.lee@example.edu";
+    $("pronouns").value = "they/them";
+    $("program").value = "BSc Neuroscience, 4th year";
+    $("grad").value = "May 2027";
+    apps.innerHTML = ""; appCount = 0;
+    addApp({ name: "PhD Neuroscience, Example University", date: isoPlus(30), how: 0, url: "https://example.edu/phd" });
+    addApp({ name: "MSc Cognitive Science, Sample Institute", date: isoPlus(44), how: 1 });
+    $("asks").value = "Research potential and ability to work independently.";
+    document.querySelectorAll('input[name=rel]').forEach((c) => c.checked = ["Took my course", "Research in my lab"].includes(c.value));
+    $("courses").value = "NEUR 310, Fall 2025, A\nNEUR 420 seminar, Winter 2026, A-";
+    $("projects").value = "Summer research assistant in the lab (2026): built the analysis pipeline for the attention study; poster at the undergraduate research day.";
+    $("moment").value = "Redesigning the data-cleaning step after we found the timing bug.";
+    $("strengths").value = "1. Careful with data: caught the timing bug.\n2. Clear writer: poster abstract was accepted on first submission.\n3. Works independently: ran participant sessions alone by July.";
+    $("why").value = "I want to study attention and memory in older adults; both programs have labs doing this.";
+    $("explain").value = "C+ in organic chemistry in 2nd year, during a family illness.";
+    $("other").value = "Dean's list 2025; peer tutor for intro stats.";
+    ["cv", "transcript"].forEach((id) => {
+      fakeFiles[id] = id === "cv" ? "Lee_CV.pdf" : "Lee_transcript_unofficial.pdf";
+      const d = document.querySelector('.drop[data-for="' + id + '"]');
+      d.querySelector(".fname").textContent = fakeFiles[id] + " (example)";
+      d.classList.add("has");
+    });
+    $("pledge").checked = true;
+    $("err").textContent = "";
+  });
+
+  const fmtLong = (iso) => new Date(iso + "T12:00:00").toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+
+  $("f").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const missing = [];
+    [["name", "full name"], ["email", "email"], ["program", "current program"], ["strengths", "strengths"], ["why", "why you want this"]]
+      .forEach(([id, label]) => { if (!$(id).value.trim()) missing.push(label); });
+    const entries = [...apps.querySelectorAll(".app")].map((a) => ({
+      name: a.querySelector(".ap-name").value.trim(), date: a.querySelector(".ap-date").value,
+      how: a.querySelector(".ap-how").value, url: a.querySelector(".ap-url").value.trim() }))
+      .filter((x) => x.name || x.date);
+    if (!entries.length || entries.some((x) => !x.name || !x.date)) missing.push("each program with its deadline");
+    const rels = [...document.querySelectorAll("input[name=rel]:checked")].map((c) => c.value);
+    if (!rels.length) missing.push("how you know me");
+    if (!fileName("cv")) missing.push("CV");
+    if (!fileName("transcript")) missing.push("transcript");
+    if (!$("pledge").checked) missing.push("the confirmation");
+    if (missing.length) { $("err").textContent = "Please add: " + missing.join(", ") + ". Or use “Fill with an example student” above."; return; }
+    $("err").textContent = "";
+
+    if (!DEMO) { send(entries, rels); return; }
+    entries.sort((a, b) => a.date.localeCompare(b.date));
+    const first = entries[0].date;
+    const due = new Date(first + "T12:00:00"); due.setDate(due.getDate() - 7);
+    const dueIso = due.toISOString().slice(0, 10);
+    const name = $("name").value.trim();
+    const folder = first + " " + name.replace(/[\\/:*?"<>|]/g, "");
+    const extra = fileName("extra");
+    const kind = document.querySelector("input[name=kind]:checked").value;
+
+    $("outTree").textContent =
+      "Dropbox/Reference letters/\n" +
+      "└── " + folder + "/\n" +
+      "    ├── " + fileName("cv") + "\n" +
+      "    ├── " + fileName("transcript") + "\n" +
+      (extra ? "    ├── " + extra + "\n" : "") +
+      "    └── answers.md";
+
+    const q = (label, id) => { const v = $(id).value.trim(); return v ? "\n## " + label + "\n" + v + "\n" : ""; };
+    $("outNote").textContent =
+      "---\nstudent: " + name + "\nemail: " + $("email").value.trim() + "\npronouns: " + ($("pronouns").value.trim() || "not given") +
+      "\ntype: " + kind + "\nfirst_deadline: " + first + "\nstatus: to write\n---\n\n" +
+      "- [ ] Write reference letter for " + name + " 📅 " + dueIso + "\n\n" +
+      "## Where it goes\n" + entries.map((x) => "- " + x.name + " · due " + x.date + " · " + x.how + (x.url ? " · " + x.url : "")).join("\n") + "\n" +
+      "\n## How we know each other\n" + rels.join(", ") + "\n" +
+      q("Courses and grades", "courses") + q("Projects and research", "projects") + q("Proud of", "moment") +
+      q("Strengths to highlight", "strengths") + q("Why this opportunity", "why") + q("To address", "explain") +
+      q("Other achievements", "other") + q("Program asks writers to address", "asks") +
+      "\n## Files\n[[" + folder + "/" + fileName("cv") + "]] · [[" + folder + "/" + fileName("transcript") + "]]";
+
+    const cal = $("outCal"); cal.innerHTML = "";
+    const ev = (iso, title, sub) => {
+      const d = new Date(iso + "T12:00:00");
+      const el = document.createElement("div"); el.className = "event";
+      el.innerHTML = '<div class="d"></div><div class="what"><div class="t"></div><div class="sub"></div></div>';
+      el.querySelector(".d").innerHTML = d.toLocaleDateString(undefined, { month: "short" }) + "<b>" + d.getDate() + "</b>";
+      el.querySelector(".t").textContent = title; el.querySelector(".sub").textContent = sub;
+      cal.appendChild(el);
+    };
+    ev(dueIso, "Write letter: " + name, "Task due · one week before the first deadline");
+    entries.forEach((x) => ev(x.date, "Letter due: " + name + " → " + x.name, x.how));
+
+    const r = $("result"); r.hidden = false;
+    r.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+  });
+
+  async function send(entries, rels) {
+    const fd = new FormData();
+    ["name", "email", "pronouns", "program", "grad", "asks", "courses", "projects", "moment", "strengths", "why", "explain", "other", "website"]
+      .forEach((id) => fd.append(id, $(id).value));
+    fd.append("kind", document.querySelector("input[name=kind]:checked").value);
+    rels.forEach((r) => fd.append("rel", r));
+    fd.append("entries", JSON.stringify(entries));
+    ["cv", "transcript", "extra"].forEach((id) => { const f = $(id).files[0]; if (f) fd.append(id, f); });
+    const btn = $("submitBtn");
+    btn.disabled = true; btn.textContent = "Uploading…";
+    try {
+      const res = await fetch(WORKER_URL.replace(/\/$/, "") + "/submit", { method: "POST", body: fd });
+      const out = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(out.error || "The upload failed. Please try again.");
+      $("f").hidden = true;
+      $("thanksMsg").textContent = out.message || "Thank you. Your request was received.";
+      $("thanks").hidden = false;
+      $("thanks").scrollIntoView({ block: "start" });
+    } catch (err) {
+      $("err").textContent = err.message + " If it keeps failing, email your documents instead.";
+      btn.disabled = false; btn.textContent = "Submit request";
+    }
+  }
+})();
+</script>
