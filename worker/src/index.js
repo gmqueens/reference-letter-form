@@ -32,8 +32,9 @@ export default {
       if (url.pathname === "/inbox/ack" && req.method === "POST") return await inboxAck(req, env);
       return json({ error: "Not found" }, 404, cors);
     } catch (err) {
-      console.error(err);
-      return json({ error: "Something went wrong saving your request. Please try again, or email your documents instead." }, 500, cors);
+      console.error("FAILED: " + err.message);
+      // `detail` is not shown to students; it names the failing step and Dropbox's error code (never a key).
+      return json({ error: "Something went wrong saving your request. Please try again, or email your documents instead.", detail: err.message.slice(0, 300) }, 500, cors);
     }
   },
 };
@@ -181,7 +182,10 @@ async function dropboxToken(env) {
       client_id: env.DROPBOX_APP_KEY, client_secret: env.DROPBOX_APP_SECRET,
     }),
   });
-  if (!res.ok) throw new Error("Dropbox token: " + (await res.text()));
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}));
+    throw new Error(`Dropbox token: ${res.status} ${body.error || ""} ${body.error_description || ""}`.trim());
+  }
   return (await res.json()).access_token;
 }
 
