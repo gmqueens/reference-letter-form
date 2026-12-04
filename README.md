@@ -14,7 +14,8 @@ The form page holds no keys or student data. Keys live only as Cloudflare secret
 
 - `Dropbox/Apps/<app name>/Requests/2027-01-15 Student Name/`: CV, transcript, optional extra file, `answers.md`
 - A note in the vault folder `Reference letters/` with the answers and `- [ ] Write reference letter for … 📅 <one week before first deadline>`
-- Calendar events for each deadline (not built yet; waiting on which account renCal syncs with)
+- A task under `## Master List` in `00 Tasks/Tasks.md`: `- [ ] Write reference letter for … #students 📅 <write-by date> [[…|request]]`
+- `_attachments/<request>.ics` with an all-day event for each deadline and for the write-by date (reminder 2 days before). Open it to import into Outlook, renCal or any calendar.
 
 ## Setup
 
@@ -61,7 +62,7 @@ With `WORKER_URL` empty the page runs in demo mode: it shows what would be creat
 2. Obsidian → Settings → Community plugins → enable **Reference Letter Inbox**.
 3. In its settings, enter the Worker address and the `PLUGIN_KEY`.
 
-It checks for new requests when Obsidian opens and every 30 minutes, or run **Import reference letter requests** from the command palette. Imported notes move to `Obsidian inbox/imported/` in Dropbox. Obsidian Sync carries the notes to your other devices.
+It checks for new requests when Obsidian opens and every 30 minutes, or run **Import reference letter requests** from the command palette. For a request note imported before version 0.2, open it and run **Add task and calendar file for this request note**. The task list note, heading, tag and .ics folder are in the plugin's settings. Imported notes move to `Obsidian inbox/imported/` in Dropbox. Obsidian Sync carries the notes to your other devices.
 
 ## Before sending to students
 

@@ -1,14 +1,31 @@
 // Reference Letter Inbox: pulls new requests from the form's backend into the vault.
 // Runs when Obsidian opens, every 30 minutes, and from the command palette.
-const { Plugin, PluginSettingTab, Setting, Notice, normalizePath, requestUrl } = require("obsidian");
+// For each request it also:
+//   - adds a task (with due date and link) under a heading in your task list note
+//   - writes an .ics calendar file (one all-day event per deadline + the write-by date)
+const { Plugin, PluginSettingTab, Setting, Notice, normalizePath, requestUrl, TFile } = require("obsidian");
 
-const DEFAULTS = { workerUrl: "", key: "", folder: "Reference letters" };
+const DEFAULTS = {
+  workerUrl: "", key: "", folder: "Reference letters",
+  taskFile: "00 Tasks/Tasks.md", taskHeading: "## Master List", taskTag: "#students",
+  icsFolder: "_attachments",
+};
+const TASK_RE = /^- \[ \] Write reference letter for .*$/m;
 
 module.exports = class ReferenceLetterInbox extends Plugin {
   async onload() {
     this.settings = Object.assign({}, DEFAULTS, await this.loadData());
     this.addSettingTab(new InboxSettings(this.app, this));
     this.addCommand({ id: "import-requests", name: "Import reference letter requests", callback: () => this.importRequests(true) });
+    this.addCommand({
+      id: "task-and-calendar-for-note", name: "Add task and calendar file for this request note",
+      checkCallback: (checking) => {
+        const f = this.app.workspace.getActiveFile();
+        if (!f || f.extension !== "md") return false;
+        if (!checking) this.processNote(f).then((r) => new Notice(this.summary(r)));
+        return true;
+      },
+    });
     this.app.workspace.onLayoutReady(() => this.importRequests(false));
     this.registerInterval(window.setInterval(() => this.importRequests(false), 30 * 60 * 1000));
   }
@@ -28,33 +45,169 @@ module.exports = class ReferenceLetterInbox extends Plugin {
       const notes = res.json.notes || [];
       if (!notes.length) { if (manual) new Notice("No new reference letter requests."); return; }
       const dir = normalizePath(folder);
-      if (!this.app.vault.getAbstractFileByPath(dir)) await this.app.vault.createFolder(dir);
-      const done = [];
+      await this.ensureFolder(dir);
+      const done = [], results = [];
       for (const n of notes) {
         let path = normalizePath(`${dir}/${n.name}`);
-        for (let i = 2; this.app.vault.getAbstractFileByPath(path); i++) path = normalizePath(`${dir}/${n.name.replace(/\.md$/, "")} (${i}).md`);
-        await this.app.vault.create(path, n.content);
+        let file = this.app.vault.getAbstractFileByPath(path);
+        // Same name already imported with identical content (an earlier run that did not ack): reuse it.
+        if (!(file instanceof TFile) || (await this.app.vault.read(file)) !== n.content) {
+          for (let i = 2; this.app.vault.getAbstractFileByPath(path); i++) path = normalizePath(`${dir}/${n.name.replace(/\.md$/, "")} (${i}).md`);
+          file = await this.app.vault.create(path, n.content);
+        }
+        results.push(await this.processNote(file));
         done.push(n.name);
       }
       await requestUrl({ url: `${base}/inbox/ack`, method: "POST", headers: { ...headers, "Content-Type": "application/json" }, body: JSON.stringify({ names: done }) });
-      new Notice(`Imported ${done.length} reference letter request${done.length > 1 ? "s" : ""}.`);
+      new Notice(`Imported ${done.length} reference letter request${done.length > 1 ? "s" : ""}. ` + results.map((r) => this.summary(r)).join(" "), 10000);
     } catch (e) {
       console.error("Reference Letter Inbox", e);
       if (manual) new Notice(`Reference Letter Inbox: could not reach ${base}. Check the address. (${e.message || e})`, 15000);
     }
   }
+
+  summary(r) {
+    if (r.error) return `${r.error}`;
+    return `${r.student}: task ${r.task}, calendar file ${r.ics}.`;
+  }
+
+  // Adds the task to the task list and writes the .ics. Safe to run more than once on the same note.
+  async processNote(file) {
+    const s = this.settings;
+    const text = await this.app.vault.read(file);
+    const info = parseNote(text);
+    if (!info) return { error: `"${file.basename}" doesn't look like a reference letter request.` };
+    const result = { student: info.student, task: "already there", ics: "already there" };
+    const writeBy = addDays(info.firstDeadline, -7);
+    const linkTarget = file.path.replace(/\.md$/, "");
+
+    // 1. Calendar file
+    const icsPath = normalizePath(`${s.icsFolder}/${file.basename}.ics`);
+    if (!this.app.vault.getAbstractFileByPath(icsPath)) {
+      await this.ensureFolder(normalizePath(s.icsFolder));
+      await this.app.vault.create(icsPath, buildIcs(info, writeBy, file.basename));
+      result.ics = "created";
+    }
+
+    // 2. Task in the task list (skip if a line already links to this note)
+    const taskFile = this.app.vault.getAbstractFileByPath(normalizePath(s.taskFile));
+    let taskInList = false;
+    if (taskFile instanceof TFile) {
+      const cleanName = info.student.replace(/[\r\n\[\]#|]/g, " ").replace(/\s+/g, " ").trim();
+      const line = `- [ ] Write reference letter for ${cleanName} ${s.taskTag} 📅 ${writeBy} [[${linkTarget}|request]]`.replace(/\s+/g, " ");
+      await this.app.vault.process(taskFile, (data) => {
+        if (data.includes(`[[${linkTarget}|`)) { taskInList = true; return data; }
+        const lines = data.split("\n");
+        const h = lines.findIndex((l) => l.trim() === s.taskHeading.trim());
+        if (h === -1) return data;
+        lines.splice(h + 1, 0, line);
+        taskInList = true; result.task = "added";
+        return lines.join("\n");
+      });
+    }
+    if (!taskInList) result.task = `kept in the note (no "${s.taskHeading}" in ${s.taskFile})`;
+
+    // 3. Update the note: drop its own checkbox if the task is in the list, link the task list and the .ics
+    await this.app.vault.process(file, (data) => {
+      let out = data;
+      if (taskInList) out = out.replace(TASK_RE, `Task: in [[${s.taskFile.replace(/\.md$/, "")}]], due ${writeBy}`);
+      if (!out.includes(`${file.basename}.ics]]`)) {
+        out = out.replace(/^(---[\s\S]*?\n---\n)/, `$1\nCalendar: [[${icsPath}]] (open it to add the deadlines to your calendar)\n`);
+      }
+      return out;
+    });
+    return result;
+  }
+
+  async ensureFolder(dir) {
+    const parts = dir.split("/");
+    for (let i = 1; i <= parts.length; i++) {
+      const p = parts.slice(0, i).join("/");
+      if (p && !this.app.vault.getAbstractFileByPath(p)) await this.app.vault.createFolder(p);
+    }
+  }
 };
+
+// ---------- note parsing ----------
+
+function parseNote(text) {
+  const fm = text.match(/^---\n([\s\S]*?)\n---/);
+  if (!fm) return null;
+  const field = (k) => { const m = fm[1].match(new RegExp(`^${k}:\\s*(.*)$`, "m")); return m ? m[1].trim().replace(/^"|"$/g, "") : ""; };
+  const student = field("student"), firstDeadline = field("first_deadline");
+  if (!student || !/^\d{4}-\d{2}-\d{2}$/.test(firstDeadline)) return null;
+  const entries = [];
+  const sec = text.match(/## Where it goes\n([\s\S]*?)(\n## |\n*$)/);
+  if (sec) for (const l of sec[1].split("\n")) {
+    const m = l.match(/^- (.*?) · due (\d{4}-\d{2}-\d{2}) · (.*?)(?: · (https?:\S+))?$/);
+    if (m) entries.push({ name: m[1], date: m[2], how: m[3], url: m[4] || "" });
+  }
+  if (!entries.length) entries.push({ name: "first deadline", date: firstDeadline, how: "", url: "" });
+  return { student, firstDeadline, entries };
+}
+
+// ---------- calendar file (RFC 5545) ----------
+
+function addDays(iso, n) {
+  const d = new Date(iso + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+const ymd = (iso) => iso.replace(/-/g, "");
+const esc = (s) => String(s).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
+function fold(line) { // lines longer than 75 octets are folded
+  const out = []; let cur = "";
+  for (const ch of line) {
+    if (new TextEncoder().encode(cur + ch).length > 75) { out.push(cur); cur = " " + ch; } else cur += ch;
+  }
+  out.push(cur); return out.join("\r\n");
+}
+function slug(s) { return s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60); }
+
+function buildIcs(info, writeBy, baseName) {
+  const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+Z$/, "Z");
+  const uidBase = slug(baseName) || "request";
+  const event = (uid, date, summary, description, alarm) => [
+    "BEGIN:VEVENT",
+    `UID:${uid}@reference-letter-form`,
+    `DTSTAMP:${stamp}`,
+    `DTSTART;VALUE=DATE:${ymd(date)}`,
+    `DTEND;VALUE=DATE:${ymd(addDays(date, 1))}`,
+    `SUMMARY:${esc(summary)}`,
+    description ? `DESCRIPTION:${esc(description)}` : null,
+    "TRANSP:TRANSPARENT",
+    ...(alarm ? ["BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:${esc(summary)}`, "TRIGGER:-P2D", "END:VALARM"] : []),
+    "END:VEVENT",
+  ].filter(Boolean);
+  const lines = [
+    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Reference Letter Form//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
+    ...event(`${uidBase}-write-by`, writeBy, `Write reference letter: ${info.student}`,
+      `Letter for ${info.student}. First deadline ${info.firstDeadline}.`, true),
+    ...info.entries.flatMap((e, i) => event(`${uidBase}-deadline-${i + 1}`, e.date, `Letter due: ${info.student} – ${e.name}`,
+      [e.how && `Submit via: ${e.how}`, e.url].filter(Boolean).join("\n"), false)),
+    "END:VCALENDAR",
+  ];
+  return lines.map(fold).join("\r\n") + "\r\n";
+}
+
+// ---------- settings ----------
 
 class InboxSettings extends PluginSettingTab {
   constructor(app, plugin) { super(app, plugin); this.plugin = plugin; }
   display() {
     const { containerEl } = this; containerEl.empty();
     const s = this.plugin.settings, save = () => this.plugin.saveData(s);
-    new Setting(containerEl).setName("Backend address").setDesc("The Cloudflare Worker address, e.g. https://reference-letter-form.yourname.workers.dev")
-      .addText((t) => t.setValue(s.workerUrl).onChange(async (v) => { s.workerUrl = v.trim(); await save(); }));
-    new Setting(containerEl).setName("Key").setDesc("The PLUGIN_KEY secret set on the Worker.")
-      .addText((t) => { t.inputEl.type = "password"; t.setValue(s.key).onChange(async (v) => { s.key = v.trim(); await save(); }); });
-    new Setting(containerEl).setName("Folder").setDesc("Where new request notes go in this vault.")
-      .addText((t) => t.setValue(s.folder).onChange(async (v) => { s.folder = v.trim() || DEFAULTS.folder; await save(); }));
+    const text = (name, desc, key, opts = {}) => new Setting(containerEl).setName(name).setDesc(desc).addText((t) => {
+      if (opts.password) t.inputEl.type = "password";
+      t.setValue(s[key]).onChange(async (v) => { s[key] = v.trim() || (opts.keepDefault ? DEFAULTS[key] : ""); await save(); });
+    });
+    text("Backend address", "The Cloudflare Worker address, e.g. https://reference-letter-form.yourname.workers.dev", "workerUrl");
+    text("Key", "The PLUGIN_KEY secret set on the Worker.", "key", { password: true });
+    text("Folder", "Where new request notes go in this vault.", "folder", { keepDefault: true });
+    text("Task list note", "The note that gets a task for each request.", "taskFile", { keepDefault: true });
+    text("Task list heading", "New tasks go directly under this heading.", "taskHeading", { keepDefault: true });
+    text("Task tag", "Added to each task.", "taskTag");
+    text("Calendar file folder", "Where the .ics files are saved.", "icsFolder", { keepDefault: true });
   }
 }
+
+module.exports._test = { parseNote, buildIcs, addDays };
