@@ -104,7 +104,7 @@ pre { font-family: var(--f-mono); font-size: 12.5px; line-height: 1.5; backgroun
 
 <div class="wrap">
   <div class="proto" id="proto" hidden>
-    <span>Demo mode: no backend is set, so submitting only shows what would be created. Labels marked <span class="guess">guess</span> are assumptions.</span>
+    <span>Demo mode: no backend is set, so submitting only shows what would be created.</span>
     <button type="button" class="linkbtn" id="fillExample">Fill with an example student</button>
   </div>
 
@@ -112,7 +112,7 @@ pre { font-family: var(--f-mono); font-size: 12.5px; line-height: 1.5; backgroun
     <div class="eyebrow">Reference letter request</div>
     <h1>Help me write your reference letter</h1>
     <p class="intro">Thank you for asking me to write a letter for you. The more specific your answers, the stronger and more personal the letter I can write. Bullet points are fine.</p>
-    <p class="intro">Please complete this at least 4 weeks before your first deadline <span class="guess">guess</span>. It takes about 15 minutes.</p>
+    <p class="intro">Please complete this at least 4 weeks before your first deadline. It takes about 15 minutes.</p>
   </header>
 
   <form id="f" novalidate>
@@ -125,7 +125,7 @@ pre { font-family: var(--f-mono); font-size: 12.5px; line-height: 1.5; backgroun
           <input type="email" id="email" required autocomplete="email"></div>
       </div>
       <div class="row2">
-        <div class="field"><label for="pronouns">Pronouns for the letter <span class="guess">guess</span></label>
+        <div class="field"><label for="pronouns">Pronouns for the letter</label>
           <input type="text" id="pronouns" placeholder="e.g. she/her, they/them"></div>
         <div class="field"><label for="program">Current program and year<span class="req">*</span></label>
           <input type="text" id="program" required placeholder="e.g. BSc Biology, 4th year"></div>
@@ -138,10 +138,10 @@ pre { font-family: var(--f-mono); font-size: 12.5px; line-height: 1.5; backgroun
       <legend><span class="n">2</span><span class="t">What you are applying for</span></legend>
       <div class="field"><span class="qlabel">Type of application<span class="req">*</span></span>
         <div class="choices" role="radiogroup" aria-label="Type of application">
-          <label><input type="radio" name="kind" value="Graduate program" checked> Graduate program</label>
+          <label><input type="radio" name="kind" value="Scholarship or award" required> Scholarship or award</label>
+          <label><input type="radio" name="kind" value="Graduate program"> Graduate program</label>
           <label><input type="radio" name="kind" value="Job"> Job</label>
-          <label><input type="radio" name="kind" value="Scholarship or award"> Scholarship or award</label>
-          <label><input type="radio" name="kind" value="Other"> Other</label>
+          <label><input type="radio" name="kind" value="Professional program"> Professional program (e.g. medicine, law, teaching)</label>
         </div></div>
       <div class="field"><span class="qlabel">Each place the letter goes<span class="req">*</span></span>
         <span class="hint">One entry per program or position. The deadline goes on my calendar.</span>
@@ -153,20 +153,12 @@ pre { font-family: var(--f-mono); font-size: 12.5px; line-height: 1.5; backgroun
     </fieldset>
 
     <fieldset>
-      <legend><span class="n">3</span><span class="t">How we know each other</span></legend>
-      <div class="field"><span class="qlabel">How do you know me?<span class="req">*</span></span>
-        <div class="choices">
-          <label><input type="checkbox" name="rel" value="Took my course"> Took my course</label>
-          <label><input type="checkbox" name="rel" value="Research in my lab"> Research in my lab</label>
-          <label><input type="checkbox" name="rel" value="Advisee"> Advisee</label>
-          <label><input type="checkbox" name="rel" value="Teaching assistant"> Teaching assistant</label>
-          <label><input type="checkbox" name="rel" value="Other"> Other</label>
-        </div></div>
+      <legend><span class="n">3</span><span class="t">Your work with me</span></legend>
       <div class="field"><label for="courses">Courses with me: course, term and grade</label>
         <textarea id="courses" placeholder="e.g. BIOL 340, Fall 2025, A"></textarea></div>
       <div class="field"><label for="projects">Projects, research, papers or presentations you did with me</label>
         <textarea id="projects"></textarea></div>
-      <div class="field"><label for="moment">A piece of work or moment you are proud of <span class="guess">guess</span></label>
+      <div class="field"><label for="moment">A piece of work or moment you are proud of</label>
         <textarea id="moment"></textarea></div>
     </fieldset>
 
@@ -176,7 +168,7 @@ pre { font-family: var(--f-mono); font-size: 12.5px; line-height: 1.5; backgroun
         <textarea id="strengths" required></textarea></div>
       <div class="field"><label for="why">Why you want this opportunity and how it fits your goals<span class="req">*</span></label>
         <textarea id="why" required></textarea></div>
-      <div class="field"><label for="explain">Anything in your record I should address? <span class="guess">guess</span></label>
+      <div class="field"><label for="explain">Anything in your record I should address?</label>
         <textarea id="explain" placeholder="e.g. a low grade, a gap, a change of major"></textarea></div>
       <div class="field"><label for="other">Other achievements or activities to mention</label>
         <textarea id="other"></textarea></div>
@@ -195,7 +187,7 @@ pre { font-family: var(--f-mono); font-size: 12.5px; line-height: 1.5; backgroun
     <fieldset>
       <legend><span class="n">6</span><span class="t">Confirm</span></legend>
       <label class="check"><input type="checkbox" id="pledge" required>
-        <span>I will remind you one week before my first deadline and let you know the outcome. <span class="guess">guess</span></span></label>
+        <span>I will remind you one week before my first deadline and let you know the outcome.</span></label>
     </fieldset>
 
     <div aria-hidden="true" style="position:absolute;left:-9999px"><label for="website">Leave empty</label><input type="text" id="website" tabindex="-1" autocomplete="off"></div>
@@ -210,7 +202,7 @@ pre { font-family: var(--f-mono); font-size: 12.5px; line-height: 1.5; backgroun
   <div id="result" hidden>
     <div class="eyebrow">What Gerome receives</div>
     <h2>One submission, three places</h2>
-    <p>In the real version these are written automatically. The task due date is one week before the earliest deadline <span class="guess">guess</span>.</p>
+    <p>In the real version these are written automatically. The task due date is one week before the earliest deadline.</p>
     <div class="out">
       <section><h3>Dropbox folder</h3><pre id="outTree"></pre></section>
       <section><h3>Obsidian note</h3><pre id="outNote"></pre></section>
@@ -311,12 +303,12 @@ const WORKER_URL = "https://reference-letter-form.gerome-manson.workers.dev";
       how: a.querySelector(".ap-how").value, url: a.querySelector(".ap-url").value.trim() }))
       .filter((x) => x.name || x.date);
     if (!entries.length || entries.some((x) => !x.name || !x.date)) missing.push("each program with its deadline");
-    const rels = [...document.querySelectorAll("input[name=rel]:checked")].map((c) => c.value);
-    if (!rels.length) missing.push("how you know me");
+    const rels = [];
+    if (!document.querySelector("input[name=kind]:checked")) missing.push("what you are applying for");
     if (!fileName("cv")) missing.push("CV");
     if (!fileName("transcript")) missing.push("transcript");
     if (!$("pledge").checked) missing.push("the confirmation");
-    if (missing.length) { $("err").textContent = "Please add: " + missing.join(", ") + ". Or use “Fill with an example student” above."; return; }
+    if (missing.length) { $("err").textContent = "Please add: " + missing.join(", ") + "." + (DEMO ? " Or use “Fill with an example student” above." : ""); return; }
     $("err").textContent = "";
 
     if (!DEMO) { send(entries, rels); return; }
@@ -343,7 +335,7 @@ const WORKER_URL = "https://reference-letter-form.gerome-manson.workers.dev";
       "\ntype: " + kind + "\nfirst_deadline: " + first + "\nstatus: to write\n---\n\n" +
       "- [ ] Write reference letter for " + name + " 📅 " + dueIso + "\n\n" +
       "## Where it goes\n" + entries.map((x) => "- " + x.name + " · due " + x.date + " · " + x.how + (x.url ? " · " + x.url : "")).join("\n") + "\n" +
-      "\n## How we know each other\n" + rels.join(", ") + "\n" +
+
       q("Courses and grades", "courses") + q("Projects and research", "projects") + q("Proud of", "moment") +
       q("Strengths to highlight", "strengths") + q("Why this opportunity", "why") + q("To address", "explain") +
       q("Other achievements", "other") + q("Program asks writers to address", "asks") +
