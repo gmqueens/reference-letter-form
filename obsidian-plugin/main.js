@@ -19,7 +19,12 @@ module.exports = class ReferenceLetterInbox extends Plugin {
     const base = workerUrl.replace(/\/$/, "");
     const headers = { Authorization: `Bearer ${key}` };
     try {
-      const res = await requestUrl({ url: `${base}/inbox`, headers });
+      const res = await requestUrl({ url: `${base}/inbox`, headers, throw: false });
+      if (res.status === 401) { new Notice("Reference Letter Inbox: the key doesn't match PLUGIN_KEY in Cloudflare."); return; }
+      if (res.status !== 200) {
+        let detail = ""; try { detail = res.json.detail || res.json.error || ""; } catch (_) {}
+        new Notice(`Reference Letter Inbox: the backend answered ${res.status}. ${detail}`.trim(), 15000); return;
+      }
       const notes = res.json.notes || [];
       if (!notes.length) { if (manual) new Notice("No new reference letter requests."); return; }
       const dir = normalizePath(folder);
@@ -35,7 +40,7 @@ module.exports = class ReferenceLetterInbox extends Plugin {
       new Notice(`Imported ${done.length} reference letter request${done.length > 1 ? "s" : ""}.`);
     } catch (e) {
       console.error("Reference Letter Inbox", e);
-      if (manual) new Notice("Reference Letter Inbox: could not reach the backend. Check the address and key.");
+      if (manual) new Notice(`Reference Letter Inbox: could not reach ${base}. Check the address. (${e.message || e})`, 15000);
     }
   }
 };
