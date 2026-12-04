@@ -8,7 +8,7 @@ const { Plugin, PluginSettingTab, Setting, Notice, normalizePath, requestUrl, TF
 const DEFAULTS = {
   workerUrl: "", key: "", folder: "Reference letters",
   taskFile: "00 Tasks/Tasks.md", taskHeading: "## Master List", taskTag: "#students",
-  icsFolder: "_attachments",
+  icsFolder: "_attachments", imported: [],
 };
 const TASK_RE = /^- \[ \] Write reference letter for .*$/m;
 
@@ -47,19 +47,26 @@ module.exports = class ReferenceLetterInbox extends Plugin {
       const dir = normalizePath(folder);
       await this.ensureFolder(dir);
       const done = [], results = [];
+      this.settings.imported = this.settings.imported || [];
       for (const n of notes) {
-        let path = normalizePath(`${dir}/${n.name}`);
-        let file = this.app.vault.getAbstractFileByPath(path);
-        // Same name already imported with identical content (an earlier run that did not ack): reuse it.
-        if (!(file instanceof TFile) || (await this.app.vault.read(file)) !== n.content) {
-          for (let i = 2; this.app.vault.getAbstractFileByPath(path); i++) path = normalizePath(`${dir}/${n.name.replace(/\.md$/, "")} (${i}).md`);
-          file = await this.app.vault.create(path, n.content);
+        // Already imported on an earlier run whose "imported" message never reached the backend: just ack it again.
+        if (!this.settings.imported.includes(n.name)) {
+          // Characters that break Obsidian links (# ^ [ ] |) are dropped from the file name.
+          const safeName = n.name.replace(/[#^\[\]|]/g, "").replace(/\s+/g, " ").trim();
+          let path = normalizePath(`${dir}/${safeName}`);
+          for (let i = 2; this.app.vault.getAbstractFileByPath(path); i++) path = normalizePath(`${dir}/${safeName.replace(/\.md$/, "")} (${i}).md`);
+          const file = await this.app.vault.create(path, n.content);
+          this.settings.imported.push(n.name);
+          this.settings.imported = this.settings.imported.slice(-500);
+          await this.saveData(this.settings);
+          results.push(await this.processNote(file));
         }
-        results.push(await this.processNote(file));
         done.push(n.name);
+        // Tell the backend after each note, so a dropped connection affects at most one.
+        await requestUrl({ url: `${base}/inbox/ack`, method: "POST", headers: { ...headers, "Content-Type": "application/json" }, body: JSON.stringify({ names: [n.name] }) });
       }
-      await requestUrl({ url: `${base}/inbox/ack`, method: "POST", headers: { ...headers, "Content-Type": "application/json" }, body: JSON.stringify({ names: done }) });
-      new Notice(`Imported ${done.length} reference letter request${done.length > 1 ? "s" : ""}. ` + results.map((r) => this.summary(r)).join(" "), 10000);
+      if (!results.length) return;
+      new Notice(`Imported ${results.length} reference letter request${results.length > 1 ? "s" : ""}. ` + results.map((r) => this.summary(r)).join(" "), 10000);
     } catch (e) {
       console.error("Reference Letter Inbox", e);
       if (manual) new Notice(`Reference Letter Inbox: could not reach ${base}. Check the address. (${e.message || e})`, 15000);
