@@ -145,12 +145,18 @@ function buildNote(d, folderName, files) {
 
 // ---------- Obsidian inbox ----------
 
+// Tolerate stray whitespace, newlines or quotes picked up when pasting the key.
+const cleanKey = (k) => String(k || "").trim().replace(/^["']+|["']+$/g, "").trim();
+
 function pluginAuthorized(req, env) {
-  return env.PLUGIN_KEY && req.headers.get("Authorization") === `Bearer ${env.PLUGIN_KEY}`;
+  const expected = cleanKey(env.PLUGIN_KEY);
+  const given = cleanKey((req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, ""));
+  return expected.length > 0 && given === expected;
 }
 
 async function inboxList(req, env) {
-  if (!pluginAuthorized(req, env)) return json({ error: "Unauthorized" }, 401);
+  if (!cleanKey(env.PLUGIN_KEY)) return json({ error: "Unauthorized", detail: "PLUGIN_KEY is not set on the Worker" }, 401);
+  if (!pluginAuthorized(req, env)) return json({ error: "Unauthorized", detail: "key does not match PLUGIN_KEY" }, 401);
   const token = await dropboxToken(env);
   const list = await dbxApi(token, "files/list_folder", { path: INBOX });
   const notes = [];
