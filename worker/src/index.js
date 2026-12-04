@@ -171,7 +171,7 @@ async function inboxAck(req, env) {
   const { names = [] } = await req.json();
   const token = await dropboxToken(env);
   for (const name of names.slice(0, 50)) {
-    const n = safe(String(name));
+    const n = String(name).replace(/[\\/:*?"<>|\u0000-\u001f]/g, "").trim(); // same characters as safe(), no length cut
     await dbxApi(token, "files/move_v2", { from_path: `${INBOX}/${n}`, to_path: `${INBOX}/imported/${n}`, autorename: true });
   }
   return json({ ok: true });

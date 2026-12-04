@@ -1,7 +1,7 @@
 {
   "id": "reference-letter-inbox",
   "name": "Reference Letter Inbox",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "minAppVersion": "1.4.0",
   "description": "Imports student reference letter requests from the request form into this vault.",
   "author": "Gerome",

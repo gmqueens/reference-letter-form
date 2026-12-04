@@ -31,6 +31,12 @@ module.exports = class ReferenceLetterInbox extends Plugin {
   }
 
   async importRequests(manual) {
+    if (this.running) { if (manual) new Notice("Reference Letter Inbox: an import is already running."); return; }
+    this.running = true;
+    try { await this.doImport(manual); } finally { this.running = false; }
+  }
+
+  async doImport(manual) {
     const { workerUrl, key, folder } = this.settings;
     if (!workerUrl || !key) { if (manual) new Notice("Reference Letter Inbox: add the backend address and key in settings."); return; }
     const base = workerUrl.replace(/\/$/, "");
