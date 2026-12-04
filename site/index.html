@@ -164,10 +164,10 @@ pre { font-family: var(--f-mono); font-size: 12.5px; line-height: 1.5; backgroun
 
     <fieldset>
       <legend><span class="n">4</span><span class="t">What the letter should highlight</span></legend>
+      <div class="field"><label for="why">Why do you deserve this award, or why would you be successful in this program or job?<span class="req">*</span></label>
+        <textarea id="why" required></textarea></div>
       <div class="field"><label for="strengths">Three strengths, each with a brief example<span class="req">*</span></label>
         <textarea id="strengths" required></textarea></div>
-      <div class="field"><label for="why">Why you want this opportunity and how it fits your goals<span class="req">*</span></label>
-        <textarea id="why" required></textarea></div>
       <div class="field"><label for="explain">Anything in your record I should address?</label>
         <textarea id="explain" placeholder="e.g. a low grade, a gap, a change of major"></textarea></div>
       <div class="field"><label for="other">Other achievements or activities to mention</label>
@@ -178,8 +178,8 @@ pre { font-family: var(--f-mono); font-size: 12.5px; line-height: 1.5; backgroun
       <legend><span class="n">5</span><span class="t">Documents</span></legend>
       <div class="field"><label for="cv">CV or resume (PDF)<span class="req">*</span></label>
         <div class="drop" data-for="cv"><input type="file" id="cv" accept=".pdf,.doc,.docx" required><span class="fname"></span></div></div>
-      <div class="field"><label for="transcript">Transcript (unofficial is fine)<span class="req">*</span></label>
-        <div class="drop" data-for="transcript"><input type="file" id="transcript" accept=".pdf,.png,.jpg" required><span class="fname"></span></div></div>
+      <div class="field"><label for="transcript">Transcript (optional; unofficial is fine)</label>
+        <div class="drop" data-for="transcript"><input type="file" id="transcript" accept=".pdf,.png,.jpg"><span class="fname"></span></div></div>
       <div class="field"><label for="extra">Optional: personal statement, cover letter or writing sample</label>
         <div class="drop" data-for="extra"><input type="file" id="extra" accept=".pdf,.doc,.docx"><span class="fname"></span></div></div>
     </fieldset>
@@ -296,7 +296,7 @@ const WORKER_URL = "https://reference-letter-form.gerome-manson.workers.dev";
   $("f").addEventListener("submit", (e) => {
     e.preventDefault();
     const missing = [];
-    [["name", "full name"], ["email", "email"], ["program", "current program"], ["strengths", "strengths"], ["why", "why you want this"]]
+    [["name", "full name"], ["email", "email"], ["program", "current program"], ["why", "why you deserve this or would succeed"], ["strengths", "strengths"]]
       .forEach(([id, label]) => { if (!$(id).value.trim()) missing.push(label); });
     const entries = [...apps.querySelectorAll(".app")].map((a) => ({
       name: a.querySelector(".ap-name").value.trim(), date: a.querySelector(".ap-date").value,
@@ -306,7 +306,6 @@ const WORKER_URL = "https://reference-letter-form.gerome-manson.workers.dev";
     const rels = [];
     if (!document.querySelector("input[name=kind]:checked")) missing.push("what you are applying for");
     if (!fileName("cv")) missing.push("CV");
-    if (!fileName("transcript")) missing.push("transcript");
     if (!$("pledge").checked) missing.push("the confirmation");
     if (missing.length) { $("err").textContent = "Please add: " + missing.join(", ") + "." + (DEMO ? " Or use “Fill with an example student” above." : ""); return; }
     $("err").textContent = "";
@@ -325,7 +324,7 @@ const WORKER_URL = "https://reference-letter-form.gerome-manson.workers.dev";
       "Dropbox/Reference letters/\n" +
       "└── " + folder + "/\n" +
       "    ├── " + fileName("cv") + "\n" +
-      "    ├── " + fileName("transcript") + "\n" +
+      (fileName("transcript") ? "    ├── " + fileName("transcript") + "\n" : "") +
       (extra ? "    ├── " + extra + "\n" : "") +
       "    └── answers.md";
 
@@ -339,7 +338,7 @@ const WORKER_URL = "https://reference-letter-form.gerome-manson.workers.dev";
       q("Courses and grades", "courses") + q("Projects and research", "projects") + q("Proud of", "moment") +
       q("Strengths to highlight", "strengths") + q("Why this opportunity", "why") + q("To address", "explain") +
       q("Other achievements", "other") + q("Program asks writers to address", "asks") +
-      "\n## Files\n[[" + folder + "/" + fileName("cv") + "]] · [[" + folder + "/" + fileName("transcript") + "]]";
+      "\n## Files\n[[" + folder + "/" + fileName("cv") + "]]" + (fileName("transcript") ? " · [[" + folder + "/" + fileName("transcript") + "]]" : "");
 
     const cal = $("outCal"); cal.innerHTML = "";
     const ev = (iso, title, sub) => {

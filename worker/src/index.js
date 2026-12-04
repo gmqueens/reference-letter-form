@@ -63,7 +63,6 @@ async function submit(req, env, cors) {
   if (!data.entries.length) missing.push("programs and deadlines");
   const cv = form.get("cv"), transcript = form.get("transcript"), extra = form.get("extra");
   if (!isFile(cv)) missing.push("CV");
-  if (!isFile(transcript)) missing.push("transcript");
   if (missing.length) return json({ error: "Missing: " + missing.join(", ") }, 400, cors);
   for (const f of [cv, transcript, extra]) if (isFile(f) && f.size > MAX_FILE_BYTES)
     return json({ error: `${f.name} is larger than 20 MB.` }, 400, cors);
@@ -131,8 +130,8 @@ function buildNote(d, folderName, files) {
     sec("Courses and grades", d.courses),
     sec("Projects and research", d.projects),
     sec("Proud of", d.moment),
+    sec("Why they deserve this / would succeed", d.why),
     sec("Strengths to highlight", d.strengths),
-    sec("Why this opportunity", d.why),
     sec("To address", d.explain),
     sec("Other achievements", d.other),
     sec("Program asks writers to address", d.asks),
