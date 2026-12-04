@@ -378,13 +378,13 @@ const WORKER_URL = "https://reference-letter-form.gerome-manson.workers.dev";
     try {
       const res = await fetch(WORKER_URL.replace(/\/$/, "") + "/submit", { method: "POST", body: fd });
       const out = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(out.error || "The upload failed. Please try again.");
+      if (!res.ok) throw new Error(out.error || "The upload failed. Please try again, or email your documents instead.");
       $("f").hidden = true;
       $("thanksMsg").textContent = out.message || "Thank you. Your request was received.";
       $("thanks").hidden = false;
       $("thanks").scrollIntoView({ block: "start" });
     } catch (err) {
-      $("err").textContent = err.message + " If it keeps failing, email your documents instead.";
+      $("err").textContent = err.message;
       btn.disabled = false; btn.textContent = "Submit request";
     }
   }
