@@ -4,4 +4,4 @@ compatibility_date = "2025-06-01"
 
 [vars]
 ALLOWED_ORIGIN = "https://gmqueens.github.io"
-OWNER_NAME = "Your professor"  # change to how students address you
+OWNER_NAME = "Prof. Gerome Manson"
