@@ -47,20 +47,25 @@ module.exports = class ReferenceLetterInbox extends Plugin {
       const dir = normalizePath(folder);
       await this.ensureFolder(dir);
       const done = [], results = [];
-      this.settings.imported = this.settings.imported || [];
+      // Each request is identified by its inbox name plus a hash of its content, so a later
+      // resubmission with the same name is still imported, and a retry never duplicates one.
+      this.settings.imported = (this.settings.imported || []).filter((x) => x && typeof x === "object");
       for (const n of notes) {
-        // Already imported on an earlier run whose "imported" message never reached the backend: just ack it again.
-        if (!this.settings.imported.includes(n.name)) {
+        const key = `${n.name}#${hash(n.content)}`;
+        let rec = this.settings.imported.find((x) => x.key === key);
+        let file = rec && this.app.vault.getAbstractFileByPath(rec.path);
+        if (!(file instanceof TFile)) {
           // Characters that break Obsidian links (# ^ [ ] |) are dropped from the file name.
           const safeName = n.name.replace(/[#^\[\]|]/g, "").replace(/\s+/g, " ").trim();
           let path = normalizePath(`${dir}/${safeName}`);
           for (let i = 2; this.app.vault.getAbstractFileByPath(path); i++) path = normalizePath(`${dir}/${safeName.replace(/\.md$/, "")} (${i}).md`);
-          const file = await this.app.vault.create(path, n.content);
-          this.settings.imported.push(n.name);
-          this.settings.imported = this.settings.imported.slice(-500);
+          file = await this.app.vault.create(path, n.content);
+          this.settings.imported = this.settings.imported.filter((x) => x.key !== key).concat({ key, path }).slice(-500);
           await this.saveData(this.settings);
-          results.push(await this.processNote(file));
         }
+        // Safe to repeat: skips the task and .ics if they already exist. Runs before the ack,
+        // so a failure here leaves the request in the inbox to retry next time.
+        results.push(await this.processNote(file));
         done.push(n.name);
         // Tell the backend after each note, so a dropped connection affects at most one.
         await requestUrl({ url: `${base}/inbox/ack`, method: "POST", headers: { ...headers, "Content-Type": "application/json" }, body: JSON.stringify({ names: [n.name] }) });
@@ -134,6 +139,12 @@ module.exports = class ReferenceLetterInbox extends Plugin {
     }
   }
 };
+
+function hash(str) { // FNV-1a, enough to tell submissions apart
+  let h = 0x811c9dc5;
+  for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+  return h.toString(16);
+}
 
 // ---------- note parsing ----------
 
